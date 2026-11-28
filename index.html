@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Studio</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #17102e, #392078, #792ed0);
+    color: white;
+    padding: 35px 18px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin: 25px 0 35px;
+}
+
+.logo {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 38px;
+    font-weight: 800;
+}
+
+header p {
+    color: #d6c8f5;
+    margin-top: 10px;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    color: #211735;
+    border-radius: 24px;
+    padding: 25px;
+    box-shadow: 0 15px 50px #130a2c66;
+}
+
+h2 {
+    font-size: 21px;
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    font-weight: 650;
+    margin: 17px 0 8px;
+    font-size: 14px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 115px;
+    resize: vertical;
+    padding: 14px;
+    border: 1px solid #ddd5eb;
+    border-radius: 12px;
+    font: inherit;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #8b42e8;
+    box-shadow: 0 0 0 3px #8b42e822;
+}
+
+.colors {
+    display: flex;
+    gap: 20px;
+}
+
+.color-option {
+    flex: 1;
+}
+
+input[type="color"] {
+    width: 100%;
+    height: 45px;
+    border: 1px solid #ddd5eb;
+    border-radius: 10px;
+    background: white;
+    padding: 4px;
+    cursor: pointer;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.generate {
+    margin-top: 22px;
+    background: linear-gradient(90deg, #7938e9, #c044db);
+    color: white;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 330px;
+    text-align: center;
+}
+
+.qr-placeholder {
+    width: 180px;
+    height: 180px;
+    border: 2px dashed #d9c9ed;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 55px;
+    color: #b99bdc;
+    margin-bottom: 20px;
+}
+
+canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.preview p {
+    color: #91869f;
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+.download {
+    margin-top: 22px;
+    background: #211735;
+    color: white;
+}
+
+.status {
+    margin-top: 12px;
+    color: #a32b62;
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    color: #d6c8f5;
+    font-size: 13px;
+    margin-top: 30px;
+}
+
+@media (max-width: 650px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">✦</div>
+        <h1>QR Studio</h1>
+        <p>Create beautiful QR codes in seconds.</p>
+    </header>
+
+    <main class="app">
+
+        <section class="card">
+            <h2>Create your QR code</h2>
+
+            <label for="content">Your content</label>
+            <textarea id="content" placeholder="Enter a website URL or any text..."></textarea>
+
+            <div class="colors">
+                <div class="color-option">
+                    <label for="darkColor">QR color</label>
+                    <input type="color" id="darkColor" value="#211735">
+                </div>
+
+                <div class="color-option">
+                    <label for="lightColor">Background</label>
+                    <input type="color" id="lightColor" value="#ffffff">
+                </div>
+            </div>
+
+            <button class="generate" id="generateButton">
+                ✦ Generate QR Code
+            </button>
+
+            <div class="status" id="status" role="status"></div>
+        </section>
+
+        <section class="card preview">
+            <h2>Your QR Code</h2>
+
+            <div id="placeholder" class="qr-placeholder">▦</div>
+
+            <canvas id="qrCanvas" hidden></canvas>
+
+            <p id="previewText">Your QR code will appear here.</p>
+
+            <button class="download" id="downloadButton" disabled>
+                ↓ Download PNG
+            </button>
+        </section>
+
+    </main>
+
+    <footer>
+        QR Studio · Made with creativity ✨
+    </footer>
+
+</div>
+
+<script>
+const content = document.getElementById("content");
+const darkColor = document.getElementById("darkColor");
+const lightColor = document.getElementById("lightColor");
+const canvas = document.getElementById("qrCanvas");
+const placeholder = document.getElementById("placeholder");
+const previewText = document.getElementById("previewText");
+const generateButton = document.getElementById("generateButton");
+const downloadButton = document.getElementById("downloadButton");
+const status = document.getElementById("status");
+
+generateButton.addEventListener("click", function () {
+    const text = content.value.trim();
+
+    if (!text) {
+        status.textContent = "Please enter some text or a URL first.";
+        return;
+    }
+
+    status.textContent = "";
+
+    QRCode.toCanvas(canvas, text, {
+        width: 280,
+        margin: 2,
+        errorCorrectionLevel: "H",
+        color: {
+            dark: darkColor.value,
+            light: lightColor.value
+        }
+    }, function (error) {
+        if (error) {
+            status.textContent = "Something went wrong. Please try again.";
+            console.error(error);
+            return;
+        }
+
+        canvas.hidden = false;
+        placeholder.hidden = true;
+        previewText.textContent = "Your QR code is ready!";
+        downloadButton.disabled = false;
+    });
+});
+
+downloadButton.addEventListener("click", function () {
+    const link = document.createElement("a");
+    link.download = "QR-Studio.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+});
+</script>
+
+</body>
+</html>

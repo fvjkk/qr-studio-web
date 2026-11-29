@@ -126,6 +126,50 @@ button {
     background: linear-gradient(90deg, #7938e9, #c044db);
     color: white;
 }
+    .ai-button {
+    margin-top: 12px;
+    background: #211735;
+    color: white;
+    border: 1px solid #a77aff;
+}
+
+.ai-designer {
+    margin-top: 20px;
+}
+
+#aiDesigner {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 16px;
+    background: #f3edff;
+}
+
+#aiDesigner h3 {
+    margin-bottom: 8px;
+    color: #5425a5;
+}
+
+#aiDesigner p {
+    font-size: 13px;
+    color: #71627f;
+    margin-bottom: 15px;
+}
+
+#aiDesigner select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5c5ed;
+    border-radius: 10px;
+    background: white;
+    color: #211735;
+    font-size: 14px;
+}
+
+.ai-generate {
+    margin-top: 15px;
+    background: linear-gradient(90deg, #792ed0, #d044b9);
+    color: white;
+}
 
 button:hover {
     transform: translateY(-2px);
@@ -236,10 +280,39 @@ footer {
             </div>
 
             <button class="generate" id="generateButton" type="button">
-                ✦ Generate QR Code
-            </button>
+    ✦ Generate QR Code
+</button>
 
-            <div class="status" id="status" role="status" aria-live="polite"></div>
+<button class="ai-button" id="aiModeButton" type="button">
+    ✨ Generate AI QR
+</button>
+
+<div id="aiDesigner" hidden>
+
+    <h3>✨ AI QR Designer</h3>
+
+    <p>Choose an artistic style for your QR code.</p>
+
+    <label for="aiStyle">Select your design</label>
+
+    <select id="aiStyle">
+        <option value="cyberpunk">🌌 Cyberpunk</option>
+        <option value="pastel">🌸 Pastel Dream</option>
+        <option value="luxury">👑 Luxury Gold</option>
+        <option value="nature">🌿 Nature</option>
+        <option value="ocean">🌊 Ocean</option>
+        <option value="gaming">🎮 Gaming</option>
+        <option value="minimal">⚪ Minimal</option>
+        <option value="sunset">🌅 Sunset</option>
+    </select>
+
+    <button class="ai-generate" id="generateAiButton" type="button">
+        Create Artistic QR ✨
+    </button>
+
+</div>
+
+<div class="status" id="status" role="status" aria-live="polite"></div>
         </section>
 
         <section class="card preview">
@@ -274,6 +347,12 @@ const previewText = document.getElementById("previewText");
 const generateButton = document.getElementById("generateButton");
 const downloadButton = document.getElementById("downloadButton");
 const status = document.getElementById("status");
+const aiModeButton = document.getElementById("aiModeButton");
+const aiDesigner = document.getElementById("aiDesigner");
+
+aiModeButton.addEventListener("click", function () {
+    aiDesigner.hidden = !aiDesigner.hidden;
+});
 
 generateButton.addEventListener("click", function () {
 

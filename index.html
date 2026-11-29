@@ -397,11 +397,58 @@ downloadButton.addEventListener("click", function () {
         return;
     }
 
+    const imageURL = canvas.toDataURL("image/png");
+
+    // iPhone and iPad
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+    if (isIOS) {
+        const newWindow = window.open();
+
+        if (newWindow) {
+            newWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>Save QR Code</title>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 25px;
+                            text-align: center;
+                            font-family: Arial, sans-serif;
+                            background: #211735;
+                            color: white;
+                        }
+                        img {
+                            width: 100%;
+                            max-width: 400px;
+                            margin-top: 30px;
+                            background: white;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h2>Your QR Code</h2>
+                    <p>Press and hold the image, then select Save to Photos.</p>
+                    <img src="${imageURL}" alt="Your QR Code">
+                </body>
+                </html>
+            `);
+
+            newWindow.document.close();
+        } else {
+            alert("Please allow pop-ups to save your QR code.");
+        }
+
+        return;
+    }
+
+    // Desktop and other browsers
     const link = document.createElement("a");
-
     link.download = "QR-Studio.png";
-    link.href = canvas.toDataURL("image/png");
-
+    link.href = imageURL;
     link.click();
 });
 </script>

@@ -346,6 +346,7 @@ footer {
 </div>
 
 <script>
+
 const content = document.getElementById("content");
 const darkColor = document.getElementById("darkColor");
 const lightColor = document.getElementById("lightColor");
@@ -360,12 +361,13 @@ const aiDesigner = document.getElementById("aiDesigner");
 const generateAiButton = document.getElementById("generateAiButton");
 const aiStyle = document.getElementById("aiStyle");
 
+// Open and close the artistic designer
 aiModeButton.addEventListener("click", function () {
     aiDesigner.hidden = !aiDesigner.hidden;
 });
 
+// STANDARD QR GENERATOR — preserved
 generateButton.addEventListener("click", function () {
-
     const text = content.value.trim();
 
     if (!text) {
@@ -383,15 +385,12 @@ generateButton.addEventListener("click", function () {
     generateButton.textContent = "Generating...";
 
     const temporary = document.createElement("div");
-
     temporary.style.position = "absolute";
     temporary.style.left = "-9999px";
     temporary.style.top = "0";
-
     document.body.appendChild(temporary);
 
     try {
-
         new QRCode(temporary, {
             text: text,
             width: 280,
@@ -404,82 +403,56 @@ generateButton.addEventListener("click", function () {
         const sourceCanvas = temporary.querySelector("canvas");
         const sourceImage = temporary.querySelector("img");
 
-        function finishGeneration() {
+        function finishGeneration(source) {
+            canvas.width = 280;
+            canvas.height = 280;
+
+            const context = canvas.getContext("2d");
+            context.clearRect(0, 0, 280, 280);
+            context.drawImage(source, 0, 0, 280, 280);
 
             canvas.hidden = false;
             placeholder.hidden = true;
-
             previewText.textContent = "Your QR code is ready!";
             downloadButton.disabled = false;
 
             generateButton.disabled = false;
             generateButton.textContent = "✦ Generate QR Code";
-
             status.textContent = "";
 
             temporary.remove();
         }
 
         if (sourceCanvas) {
-
-            canvas.width = 280;
-            canvas.height = 280;
-
-            const context = canvas.getContext("2d");
-
-            context.clearRect(0, 0, 280, 280);
-            context.drawImage(sourceCanvas, 0, 0, 280, 280);
-
-            finishGeneration();
-
+            finishGeneration(sourceCanvas);
         } else if (sourceImage) {
-
             const image = new Image();
 
             image.onload = function () {
-
-                canvas.width = 280;
-                canvas.height = 280;
-
-                canvas.getContext("2d").drawImage(image, 0, 0, 280, 280);
-
-                finishGeneration();
+                finishGeneration(image);
             };
 
             image.onerror = function () {
                 status.textContent = "Could not load the QR image.";
-
                 generateButton.disabled = false;
                 generateButton.textContent = "✦ Generate QR Code";
-
                 temporary.remove();
             };
 
             image.src = sourceImage.src;
-
         } else {
-
-            status.textContent = "QR generation failed. Please try again.";
-
-            generateButton.disabled = false;
-            generateButton.textContent = "✦ Generate QR Code";
-
-            temporary.remove();
+            throw new Error("QR generation failed.");
         }
-
     } catch (error) {
-
         console.error(error);
-
         status.textContent = "Error: " + error.message;
-
         generateButton.disabled = false;
         generateButton.textContent = "✦ Generate QR Code";
-
         temporary.remove();
     }
 });
 
+// ARTISTIC QR DESIGNER
 generateAiButton.addEventListener("click", function () {
     const text = content.value.trim();
 
@@ -494,17 +467,57 @@ generateAiButton.addEventListener("click", function () {
     }
 
     const styles = {
-        cyberpunk: { dark: "#00F5D4", light: "#101020" },
-        pastel: { dark: "#553C74", light: "#FFF4FA" },
-        luxury: { dark: "#4B3510", light: "#FFF8E7" },
-        nature: { dark: "#174B35", light: "#F3F8E9" },
-        ocean: { dark: "#064A66", light: "#EAFBFF" },
-        gaming: { dark: "#111827", light: "#E5FF00" },
-        minimal: { dark: "#111827", light: "#FFFFFF" },
-        sunset: { dark: "#7A2448", light: "#FFF0D9" }
+        cyberpunk: {
+            dark: "#00F5D4",
+            light: "#101020",
+            accent: "#FF3CAC",
+            frame: "#252044"
+        },
+        pastel: {
+            dark: "#553C74",
+            light: "#FFF4FA",
+            accent: "#E9A6CE",
+            frame: "#F4D9EA"
+        },
+        luxury: {
+            dark: "#4B3510",
+            light: "#FFF8E7",
+            accent: "#C69B45",
+            frame: "#EAD7A5"
+        },
+        nature: {
+            dark: "#174B35",
+            light: "#F3F8E9",
+            accent: "#91B77A",
+            frame: "#DCE9D0"
+        },
+        ocean: {
+            dark: "#064A66",
+            light: "#EAFBFF",
+            accent: "#39B8D6",
+            frame: "#B9E7F0"
+        },
+        gaming: {
+            dark: "#111827",
+            light: "#E5FF00",
+            accent: "#8B5CF6",
+            frame: "#B7CA00"
+        },
+        minimal: {
+            dark: "#111827",
+            light: "#FFFFFF",
+            accent: "#9CA3AF",
+            frame: "#E5E7EB"
+        },
+        sunset: {
+            dark: "#7A2448",
+            light: "#FFF0D9",
+            accent: "#F29B65",
+            frame: "#F4C7A4"
+        }
     };
 
-    const selectedStyle = styles[aiStyle.value];
+    const style = styles[aiStyle.value] || styles.luxury;
 
     status.textContent = "Creating your artistic QR...";
     generateAiButton.disabled = true;
@@ -515,72 +528,125 @@ generateAiButton.addEventListener("click", function () {
     temporary.style.left = "-9999px";
     document.body.appendChild(temporary);
 
-    function finishGeneration(source) {
-        canvas.width = 280;
-        canvas.height = 280;
+    try {
+        const qr = new QRCode(temporary, {
+            text: text,
+            width: 300,
+            height: 300,
+            colorDark: style.dark,
+            colorLight: style.light,
+            correctLevel: QRCode.CorrectLevel.H
+        });
 
-        const context = canvas.getContext("2d");
-        context.clearRect(0, 0, 280, 280);
-        context.drawImage(source, 0, 0, 280, 280);
+        const matrix = qr._oQRCode;
 
+        if (!matrix) {
+            throw new Error("Could not read the QR pattern.");
+        }
+
+        const count = matrix.getModuleCount();
+
+        // Prepare the artistic canvas
+        canvas.width = 360;
+        canvas.height = 390;
+
+        const ctx = canvas.getContext("2d");
+
+        // Background
+        ctx.fillStyle = style.light;
+        ctx.fillRect(0, 0, 360, 390);
+
+        // Outer decorative frame
+        ctx.strokeStyle = style.frame;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(10, 10, 340, 370, 28);
+        ctx.stroke();
+
+        // Inner decorative frame
+        ctx.strokeStyle = style.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(19, 19, 322, 352, 22);
+        ctx.stroke();
+
+        const moduleSize = 280 / (count + 8);
+const qrSize = count * moduleSize;
+const startX = (360 - qrSize) / 2;
+const startY = (390 - qrSize) / 2;
+
+        // Draw QR modules
+        for (let row = 0; row < count; row++) {
+            for (let col = 0; col < count; col++) {
+                if (!matrix.isDark(row, col)) {
+                    continue;
+                }
+
+                // Keep the three finder patterns square
+                const inTopLeft = row < 7 && col < 7;
+                const inTopRight = row < 7 && col >= count - 7;
+                const inBottomLeft = row >= count - 7 && col < 7;
+
+                const x = startX + col * moduleSize;
+                const y = startY + row * moduleSize;
+
+                ctx.fillStyle = style.dark;
+
+                if (inTopLeft || inTopRight || inBottomLeft) {
+                    ctx.fillRect(x, y, moduleSize, moduleSize);
+                } else {
+                    const inset = moduleSize * 0.10;
+                    const size = moduleSize - inset * 2;
+                    const radius = Math.min(size * 0.32, 3);
+
+                    ctx.beginPath();
+                    ctx.roundRect(
+                        x + inset,
+                        y + inset,
+                        size,
+                        size,
+                        radius
+                    );
+                    ctx.fill();
+                }
+            }
+        }
+
+        // Decorative corner accents outside the QR quiet zone
+        ctx.fillStyle = style.accent;
+
+        const accents = [
+            [31, 31],
+            [329, 31],
+            [31, 359],
+            [329, 359]
+        ];
+
+        accents.forEach(function (point) {
+            ctx.beginPath();
+            ctx.arc(point[0], point[1], 4, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        
         canvas.hidden = false;
         placeholder.hidden = true;
         previewText.textContent = "Your artistic QR code is ready!";
         downloadButton.disabled = false;
 
-        generateAiButton.disabled = false;
-        generateAiButton.textContent = "Create Artistic QR ✨";
-
-        status.textContent = "Your selected style has been applied!";
-        temporary.remove();
-    }
-
-    try {
-        new QRCode(temporary, {
-            text: text,
-            width: 280,
-            height: 280,
-            colorDark: selectedStyle.dark,
-            colorLight: selectedStyle.light,
-            correctLevel: QRCode.CorrectLevel.H
-        });
-
-        const sourceCanvas = temporary.querySelector("canvas");
-        const sourceImage = temporary.querySelector("img");
-
-        if (sourceCanvas) {
-            finishGeneration(sourceCanvas);
-        } else if (sourceImage) {
-            const image = new Image();
-
-            image.onload = function () {
-                finishGeneration(image);
-            };
-
-            image.onerror = function () {
-                status.textContent = "Could not create the artistic QR code.";
-                generateAiButton.disabled = false;
-                generateAiButton.textContent = "Create Artistic QR ✨";
-               
-                temporary.remove();
-            };
-
-            image.src = sourceImage.src;
-        } else {
-            throw new Error("QR generation failed.");
-        }
-
+        status.textContent = "Your artistic design has been created!";
     } catch (error) {
         console.error(error);
-        status.textContent = "Error: " + error.message;
+        status.textContent = "Could not create artistic QR: " + error.message;
+    } finally {
         generateAiButton.disabled = false;
         generateAiButton.textContent = "Create Artistic QR ✨";
         temporary.remove();
     }
 });
 
-downloadButton.addEventListener("click", function () {
 
+downloadButton.addEventListener("click", function () {
     if (canvas.hidden) {
         return;
     }
@@ -639,7 +705,3 @@ downloadButton.addEventListener("click", function () {
     link.href = imageURL;
     link.click();
 });
-</script>
-
-</body>
-</html>

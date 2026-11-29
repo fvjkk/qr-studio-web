@@ -170,7 +170,13 @@ button {
     background: linear-gradient(90deg, #792ed0, #d044b9);
     color: white;
 }
-
+.ai-disclaimer {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #8b7b9e;
+    text-align: center;
+    line-height: 1.5;
+}
 button:hover {
     transform: translateY(-2px);
     filter: brightness(1.05);
@@ -309,7 +315,9 @@ footer {
     <button class="ai-generate" id="generateAiButton" type="button">
         Create Artistic QR ✨
     </button>
-
+<p class="ai-disclaimer">
+    ✨ AI-inspired design presets. No actual AI API or AI image generation is used.
+</p>
 </div>
 
 <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -349,6 +357,8 @@ const downloadButton = document.getElementById("downloadButton");
 const status = document.getElementById("status");
 const aiModeButton = document.getElementById("aiModeButton");
 const aiDesigner = document.getElementById("aiDesigner");
+const generateAiButton = document.getElementById("generateAiButton");
+const aiStyle = document.getElementById("aiStyle");
 
 aiModeButton.addEventListener("click", function () {
     aiDesigner.hidden = !aiDesigner.hidden;
@@ -466,6 +476,105 @@ generateButton.addEventListener("click", function () {
         generateButton.disabled = false;
         generateButton.textContent = "✦ Generate QR Code";
 
+        temporary.remove();
+    }
+});
+
+generateAiButton.addEventListener("click", function () {
+    const text = content.value.trim();
+
+    if (!text) {
+        status.textContent = "Please enter some text or a URL first.";
+        return;
+    }
+
+    if (typeof QRCode === "undefined") {
+        status.textContent = "QR library could not load.";
+        return;
+    }
+
+    const styles = {
+        cyberpunk: { dark: "#00F5D4", light: "#101020" },
+        pastel: { dark: "#553C74", light: "#FFF4FA" },
+        luxury: { dark: "#4B3510", light: "#FFF8E7" },
+        nature: { dark: "#174B35", light: "#F3F8E9" },
+        ocean: { dark: "#064A66", light: "#EAFBFF" },
+        gaming: { dark: "#111827", light: "#E5FF00" },
+        minimal: { dark: "#111827", light: "#FFFFFF" },
+        sunset: { dark: "#7A2448", light: "#FFF0D9" }
+    };
+
+    const selectedStyle = styles[aiStyle.value];
+
+    status.textContent = "Creating your artistic QR...";
+    generateAiButton.disabled = true;
+    generateAiButton.textContent = "Creating...";
+
+    const temporary = document.createElement("div");
+    temporary.style.position = "absolute";
+    temporary.style.left = "-9999px";
+    document.body.appendChild(temporary);
+
+    function finishGeneration(source) {
+        canvas.width = 280;
+        canvas.height = 280;
+
+        const context = canvas.getContext("2d");
+        context.clearRect(0, 0, 280, 280);
+        context.drawImage(source, 0, 0, 280, 280);
+
+        canvas.hidden = false;
+        placeholder.hidden = true;
+        previewText.textContent = "Your artistic QR code is ready!";
+        downloadButton.disabled = false;
+
+        generateAiButton.disabled = false;
+        generateAiButton.textContent = "Create Artistic QR ✨";
+
+        status.textContent = "Your selected style has been applied!";
+        temporary.remove();
+    }
+
+    try {
+        new QRCode(temporary, {
+            text: text,
+            width: 280,
+            height: 280,
+            colorDark: selectedStyle.dark,
+            colorLight: selectedStyle.light,
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        const sourceCanvas = temporary.querySelector("canvas");
+        const sourceImage = temporary.querySelector("img");
+
+        if (sourceCanvas) {
+            finishGeneration(sourceCanvas);
+        } else if (sourceImage) {
+            const image = new Image();
+
+            image.onload = function () {
+                finishGeneration(image);
+            };
+
+            image.onerror = function () {
+                status.textContent = "Could not create the artistic QR code.";
+                generateAiButton.disabled = false;
+                generateAiButton.textContent = "Create Artistic QR ✨";
+               
+                temporary.remove();
+            };
+
+            image.src = sourceImage.src;
+        } else {
+            throw new Error("QR generation failed.");
+        }
+
+    } catch (error) {
+        console.error(error);
+        status.textContent = "Error: " + error.message;
+        generateAiButton.disabled = false;
+        generateAiButton.textContent = "Create Artistic QR ✨";
         temporary.remove();
     }
 });
